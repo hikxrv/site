@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Алгоритмы сортировки: объяснение и визуализация</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #1a1a2e;
+            color: #e6e6e6;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #16213e 0%, #0f3460 100%);
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            color: #4cc9f0;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a5b1c2;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            background-color: #16213e;
+            margin-top: 1.5rem;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .tab-btn {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            color: #a5b1c2;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .tab-btn:hover {
+            background-color: #0f3460;
+            color: #4cc9f0;
+        }
+
+        .tab-btn.active {
+            background-color: #0f3460;
+            color: #4cc9f0;
+            font-weight: bold;
+            border-bottom: 3px solid #4cc9f0;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 2rem 0;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .algorithm-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .algorithm-info {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .explanation {
+            background-color: #16213e;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .complexity {
+            background-color: #16213e;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        h2 {
+            color: #4cc9f0;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        h3 {
+            color: #4cc9f0;
+            margin: 1.5rem 0 0.8rem;
+            font-size: 1.4rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        .code-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 992px) {
+            .code-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .code-section {
+            background-color: #0d1117;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #16213e;
+            padding: 0.8rem 1.5rem;
+            border-bottom: 1px solid #0f3460;
+        }
+
+        .language-name {
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            color: #4cc9f0;
+        }
+
+        .language-name i {
+            margin-right: 0.5rem;
+        }
+
+        .copy-btn {
+            background-color: #0f3460;
+            color: #4cc9f0;
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background-color: #4cc9f0;
+            color: #16213e;
+        }
+
+        pre {
+            padding: 1.5rem;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .visualization {
+            background-color: #16213e;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .visualization-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            align-items: center;
+        }
+
+        .control-btn {
+            background-color: #0f3460;
+            color: #4cc9f0;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .control-btn:hover:not(:disabled) {
+            background-color: #4cc9f0;
+            color: #16213e;
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .slider-container {
+            flex-grow: 1;
+            min-width: 200px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .array-size-slider {
+            width: 100%;
+        }
+
+        .visualization-area {
+            height: 300px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 2px;
+            padding: 1rem;
+            background-color: #0f3460;
+            border-radius: 5px;
+            margin-top: 1rem;
+        }
+
+        .bar {
+            background-color: #4cc9f0;
+            width: 20px;
+            transition: height 0.3s, background-color 0.2s;
+            border-radius: 2px 2px 0 0;
+        }
+
+        .bar.comparing {
+            background-color: #f05454;
+        }
+
+        .bar.swapping {
+            background-color: #f7b731;
+        }
+
+        .bar.sorted {
+            background-color: #6bc46c;
+        }
+
+        .bar.pivot {
+            background-color: #9d4edd;
+        }
+
+        .bar.merging {
+            background-color: #ff6b6b;
+        }
+
+        .complexity-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .complexity-table th, .complexity-table td {
+            border: 1px solid #0f3460;
+            padding: 0.8rem;
+            text-align: center;
+        }
+
+        .complexity-table th {
+            background-color: #0f3460;
+            color: #4cc9f0;
+        }
+
+        .complexity-table tr:nth-child(even) {
+            background-color: rgba(15, 52, 96, 0.3);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 2rem;
+            border-top: 1px solid #0f3460;
+            color: #a5b1c2;
+        }
+
+        .algorithm-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .algo-btn {
+            background-color: #0f3460;
+            color: #a5b1c2;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .algo-btn.active {
+            background-color: #4cc9f0;
+            color: #16213e;
+            font-weight: bold;
+        }
+
+        .algo-btn:hover {
+            background-color: #4cc9f0;
+            color: #16213e;
+        }
+
+        .status-info {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            background-color: rgba(15, 52, 96, 0.5);
+            border-radius: 5px;
+            font-size: 0.9rem;
+            color: #a5b1c2;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1><i class="fas fa-sort-amount-down"></i> Алгоритмы сортировки</h1>
+            <p class="subtitle">Изучите популярные алгоритмы сортировки, их реализацию на Python и C++, а также посмотрите визуализацию их работы</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="nav-tabs">
+            <button class="tab-btn active" data-tab="bubble">Пузырьковая</button>
+            <button class="tab-btn" data-tab="selection">Выбором</button>
+            <button class="tab-btn" data-tab="insertion">Вставками</button>
+            <button class="tab-btn" data-tab="quick">Быстрая</button>
+            <button class="tab-btn" data-tab="merge">Слиянием</button>
+        </div>
+
+        <div id="bubble" class="tab-content active">
+            <div class="algorithm-info">
+                <div class="explanation">
+                    <h2>Пузырьковая сортировка</h2>
+                    <p>Алгоритм пузырьковой сортировки (bubble sort) последовательно сравнивает пары соседних элементов и меняет их местами, если они находятся в неправильном порядке.</p>
+
+                    <h3>Принцип работы:</h3>
+                    <ol>
+                        <li>Начиная с первого элемента, сравниваем текущий элемент со следующим.</li>
+                        <li>Если текущий элемент больше следующего, меняем их местами.</li>
+                        <li>Переходим к следующей паре элементов.</li>
+                        <li>Повторяем процесс для всех элементов, пока массив не будет отсортирован.</li>
+                        <li>После каждого прохода наибольший элемент "всплывает" в конец массива.</li>
+                    </ol>
+                </div>
+
+                <div class="complexity">
+                    <h2>Сложность алгоритма</h2>
+                    <table class="complexity-table">
+                        <tr>
+                            <th>Случай</th>
+                            <th>Временная сложность</th>
+                            <th>Пространственная сложность</th>
+                        </tr>
+                        <tr>
+                            <td>Худший</td>
+                            <td>O(n²)</td>
+                            <td>O(1)</td>
+                        </tr>
+                        <tr>
+                            <td>Средний</td>
+                            <td>O(n²)</td>
+                            <td>O(1)</td>
+                        </tr>
+                        <tr>
+                            <td>Лучший</td>
+                            <td>O(n)</td>
+                            <td>O(1)</td>
+                        </tr>
+                    </table>
+
+                    <h3>Преимущества:</h3>
+                    <ul>
+                        <li>Простота реализации</li>
+                        <li>Не требует дополнительной памяти</li>
+                        <li>Устойчивая сортировка</li>
+                    </ul>
+
+                    <h3>Недостатки:</h3>
+                    <ul>
+                        <li>Низкая производительность на больших наборах данных</li>
+                        <li>Много операций обмена</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="code-container">
+                <div class="code-section">
+                    <div class="code-header">
+                        <div class="language-name">
+                            <i class="fab fa-python"></i> Python реализация
+                        </div>
+                        <button class="copy-btn" data-code="python-bubble">
+                            <i class="far fa-copy"></i> Копировать код
+                        </button>
+                    </div>
+                    <pre id="python-bubble"><code>def bubble_sort(arr):
+    n = len(arr)
+
+    # Проходим по всем элементам массива
+    for i in range(n):
+        # Флаг для оптимизации: если за проход не было обменов, массив отсортирован
+        swapped = False
+
+        # Последние i элементов уже на своих местах
+        for j in range(0, n - i - 1):
+            # Сравниваем соседние элементы
+            if arr[j] > arr[j + 1]:
+                # Меняем их местами, если они в неправильном порядке
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                swapped = True
+
+        # Если не было обменов, выходим из цикла
+        if not swapped:
+            break
+
+    return arr
+
+# Пример использования
+arr = [64, 34, 25, 12, 22, 11, 90]
+print("Исходный массив:", arr)
+sorted_arr = bubble_sort(arr.copy())
+print("Отсортированный массив:", sorted_arr)</code></pre>
+                </div>
+
+                <div class="code-section">
+                    <div class="code-header">
+                        <div class="language-name">
+                            <i class="fas fa-c"></i> C++ реализация
+                        </div>
+                        <button class="copy-btn" data-code="cpp-bubble">
+                            <i class="far fa-copy"></i> Копировать код
+                        </button>
+                    </div>
+                    <pre id="cpp-bubble"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+using namespace std;
+
+void bubbleSort(vector&lt;int&gt;& arr) {
+    int n = arr.size();
+
+    // Проходим по всем элементам массива
+    for (int i = 0; i < n; i++) {
+        // Флаг для оптимизации: если за проход не было обменов, массив отсортирован
+        bool swapped = false;
+
+        // Последние i элементов уже на своих местах
+        for (int j = 0; j < n - i - 1; j++) {
+            // Сравниваем соседние элементы
+            if (arr[j] > arr[j + 1]) {
+                // Меняем их местами, если они в неправильном порядке
+                swap(arr[j], arr[j + 1]);
+                swapped = true;
+            }
+        }
+
+        // Если не было обменов, выходим из цикла
+        if (!swapped) {
+            break;
+        }
+    }
+}
+
+int main() {
+    vector&lt;int&gt; arr = {64, 34, 25, 12, 22, 11, 90};
+
+    cout &lt;&lt; "Исходный массив: ";
+    for (int num : arr) {
+        cout &lt;&lt; num &lt;&lt; " ";
+    }
+    cout &lt;&lt; endl;
+
+    bubbleSort(arr);
+
+    cout &lt;&lt; "Отсортированный массив: ";
+    for (int num : arr) {
+        cout &lt;&lt; num &lt;&lt; " ";
+    }
+    cout &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="visualization">
+                <h2>Визуализация алгоритма</h2>
+                <div class="visualization-controls">
+                    <button class="control-btn" id="start-bubble">
+                        <i class="fas fa-play"></i> Запустить визуализацию
+                    </button>
+                    <button class="control-btn" id="pause-bubble" disabled>
+                        <i class="fas fa-pause"></i> Пауза
+                    </button>
+                    <button class="control-btn" id="reset-bubble">
+                        <i class="fas fa-redo"></i> Сбросить
+                    </button>
+
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Размер массива:</span>
+                            <span id="size-value-bubble">15</span>
+                        </div>
+                        <input type="range" min="5" max="30" value="15" class="array-size-slider" id="size-slider-bubble">
+                    </div>
+
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Скорость:</span>
+                            <span id="speed-value-bubble">Средняя</span>
+                        </div>
+                        <input type="range" min="1" max="5" value="3" class="array-size-slider" id="speed-slider-bubble">
+                    </div>
+                </div>
+
+                <div class="algorithm-selector">
+                    <button class="algo-btn active" data-algo="bubble">Пузырьковая</button>
+                    <button class="algo-btn" data-algo="selection">Выбором</button>
+                    <button class="algo-btn" data-algo="insertion">Вставками</button>
+                    <button class="algo-btn" data-algo="quick">Быстрая</button>
+                    <button class="algo-btn" data-algo="merge">Слиянием</button>
+                </div>
+
+                <div id="visualization-area-bubble" class="visualization-area">
+                    <!-- Будет заполнено JavaScript -->
+                </div>
+
+                <div id="status-bubble" class="status-info">
+                    Готов к визуализации. Нажмите "Запустить визуализацию".
+                </div>
+
+                <div style="margin-top: 1rem; display: flex; justify-content: space-between; color: #a5b1c2; flex-wrap: wrap;">
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #4cc9f0; margin-right: 5px;"></span> Обычный элемент
+                    </div>
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #f05454; margin-right: 5px;"></span> Сравниваемые элементы
+                    </div>
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #f7b731; margin-right: 5px;"></span> Меняемые элементы
+                    </div>
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #6bc46c; margin-right: 5px;"></span> Отсортированные элементы
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="selection" class="tab-content">
+            <div class="algorithm-info">
+                <div class="explanation">
+                    <h2>Сортировка выбором</h2>
+                    <p>Алгоритм сортировки выбором (selection sort) на каждом проходе находит минимальный элемент в неотсортированной части массива и помещает его в конец отсортированной части.</p>
+
+                    <h3>Принцип работы:</h3>
+                    <ol>
+                        <li>Находим минимальный элемент в неотсортированной части массива.</li>
+                        <li>Меняем его местами с первым элементом неотсортированной части.</li>
+                        <li>Увеличиваем границу отсортированной части на один элемент.</li>
+                        <li>Повторяем шаги 1-3, пока весь массив не будет отсортирован.</li>
+                    </ol>
+                </div>
+
+                <div class="complexity">
+                    <h2>Сложность алгоритма</h2>
+                    <table class="complexity-table">
+                        <tr>
+                            <th>Случай</th>
+                            <th>Временная сложность</th>
+                            <th>Пространственная сложность</th>
+                        </tr>
+                        <tr>
+                            <td>Худший</td>
+                            <td>O(n²)</td>
+                            <td>O(1)</td>
+                        </tr>
+                        <tr>
+                            <td>Средний</td>
+                            <td>O(n²)</td>
+                            <td>O(1)</td>
+                        </tr>
+                        <tr>
+                            <td>Лучший</td>
+                            <td>O(n²)</td>
+                            <td>O(1)</td>
+                        </tr>
+                    </table>
+
+                    <h3>Преимущества:</h3>
+                    <ul>
+                        <li>Простота реализации</li>
+                        <li>Не требует дополнительной памяти</li>
+                        <li>Минимальное количество обменов (O(n))</li>
+                    </ul>
+
+                    <h3>Недостатки:</h3>
+                    <ul>
+                        <li>Низкая производительность на больших наборах данных</li>
+                        <li>Неустойчивая сортировка</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="code-container">
+                <div class="code-section">
+                    <div class="code-header">
+                        <div class="language-name">
+                            <i class="fab fa-python"></i> Python реализация
+                        </div>
+                        <button class="copy-btn" data-code="python-selection">
+                            <i class="far fa-copy"></i> Копировать код
+                        </button>
+                    </div>
+                    <pre id="python-selection"><code>def selection_sort(arr):
+    n = len(arr)
+
+    # Проходим по всем элементам массива
+    for i in range(n):
+        # Предполагаем, что минимальный элемент - первый в неотсортированной части
+        min_idx = i
+
+        # Ищем минимальный элемент в оставшейся части
+        for j in range(i + 1, n):
+            if arr[j] < arr[min_idx]:
+                min_idx = j
+
+        # Меняем найденный минимальный элемент с первым элементом
+        arr[i], arr[min_idx] = arr[min_idx], arr[i]
+
+    return arr
+
+# Пример использования
+arr = [64, 34, 25, 12, 22, 11, 90]
+print("Исходный массив:", arr)
+sorted_arr = selection_sort(arr.copy())
+print("Отсортированный массив:", sorted_arr)</code></pre>
+                </div>
+
+                <div class="code-section">
+                    <div class="code-header">
+                        <div class="language-name">
+                            <i class="fas fa-c"></i> C++ реализация
+                        </div>
+                        <button class="copy-btn" data-code="cpp-selection">
+                            <i class="far fa-copy"></i> Копировать код
+                        </button>
+                    </div>
+                    <pre id="cpp-selection"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+using namespace std;
+
+void selectionSort(vector&lt;int&gt;& arr) {
+    int n = arr.size();
+
+    // Проходим по всем элементам массива
+    for (int i = 0; i < n; i++) {
+        // Предполагаем, что минимальный элемент - первый в неотсортированной части
+        int minIdx = i;
+
+        // Ищем минимальный элемент в оставшейся части
+        for (int j = i + 1; j < n; j++) {
+            if (arr[j] < arr[minIdx]) {
+                minIdx = j;
+            }
+        }
+
+        // Меняем найденный минимальный элемент с первым элементом
+        swap(arr[i], arr[minIdx]);
+    }
+}
+
+int main() {
+    vector&lt;int&gt; arr = {64, 34, 25, 12, 22, 11, 90};
+
+    cout &lt;&lt; "Исходный массив: ";
+    for (int num : arr) {
+        cout &lt;&lt; num &lt;&lt; " ";
+    }
+    cout &lt;&lt; endl;
+
+    selectionSort(arr);
+
+    cout &lt;&lt; "Отсортированный массив: ";
+    for (int num : arr) {
+        cout &lt;&lt; num &lt;&lt; " ";
+    }
+    cout &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="visualization">
+                <h2>Визуализация алгоритма</h2>
+                <div class="visualization-controls">
+                    <button class="control-btn" id="start-selection">
+                        <i class="fas fa-play"></i> Запустить визуализацию
+                    </button>
+                    <button class="control-btn" id="pause-selection" disabled>
+                        <i class="fas fa-pause"></i> Пауза
+                    </button>
+                    <button class="control-btn" id="reset-selection">
+                        <i class="fas fa-redo"></i> Сбросить
+                    </button>
+
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Размер массива:</span>
+                            <span id="size-value-selection">15</span>
+                        </div>
+                        <input type="range" min="5" max="30" value="15" class="array-size-slider" id="size-slider-selection">
+                    </div>
+
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Скорость:</span>
+                            <span id="speed-value-selection">Средняя</span>
+                        </div>
+                        <input type="range" min="1" max="5" value="3" class="array-size-slider" id="speed-slider-selection">
+                    </div>
+                </div>
+
+                <div class="algorithm-selector">
+                    <button class="algo-btn" data-algo="bubble">Пузырьковая</button>
+                    <button class="algo-btn active" data-algo="selection">Выбором</button>
+                    <button class="algo-btn" data-algo="insertion">Вставками</button>
+                    <button class="algo-btn" data-algo="quick">Быстрая</button>
+                    <button class="algo-btn" data-algo="merge">Слиянием</button>
+                </div>
+
+                <div id="visualization-area-selection" class="visualization-area">
+                    <!-- Будет заполнено JavaScript -->
+                </div>
+
+                <div id="status-selection" class="status-info">
+                    Готов к визуализации. Нажмите "Запустить визуализацию".
+                </div>
+
+                <div style="margin-top: 1rem; display: flex; justify-content: space-between; color: #a5b1c2; flex-wrap: wrap;">
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #4cc9f0; margin-right: 5px;"></span> Обычный элемент
+                    </div>
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #f05454; margin-right: 5px;"></span> Сравниваемые элементы
+                    </div>
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #f7b731; margin-right: 5px;"></span> Текущий минимальный элемент
+                    </div>
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #6bc46c; margin-right: 5px;"></span> Отсортированные элементы
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="insertion" class="tab-content">
+            <div class="algorithm-info">
+                <div class="explanation">
+                    <h2>Сортировка вставками</h2>
+                    <p>Алгоритм сортировки вставками (insertion sort) строит отсортированную последовательность, поочередно вставляя элементы в правильную позицию.</p>
+
+                    <h3>Принцип работы:</h3>
+                    <ol>
+                        <li>Начинаем со второго элемента массива.</li>
+                        <li>Сравниваем текущий элемент с элементами в отсортированной части.</li>
+                        <li>Сдвигаем элементы отсортированной части, которые больше текущего элемента.</li>
+                        <li>Вставляем текущий элемент в правильную позицию.</li>
+                        <li>Повторяем для всех элементов массива.</li>
+                    </ol>
+                </div>
+
+                <div class="complexity">
+                    <h2>Сложность алгоритма</h2>
+                    <table class="complexity-table">
+                        <tr>
+                            <th>Случай</th>
+                            <th>Временная сложность</th>
+                            <th>Пространственная сложность</th>
+                        </tr>
+                        <tr>
+                            <td>Худший</td>
+                            <td>O(n²)</td>
+                            <td>O(1)</td>
+                        </tr>
+                        <tr>
+                            <td>Средний</td>
+                            <td>O(n²)</td>
+                            <td>O(1)</td>
+                        </tr>
+                        <tr>
+                            <td>Лучший</td>
+                            <td>O(n)</td>
+                            <td>O(1)</td>
+                        </tr>
+                    </table>
+
+                    <h3>Преимущества:</h3>
+                    <ul>
+                        <li>Простота реализации</li>
+                        <li>Эффективен для небольших массивов</li>
+                        <li>Адаптивный - эффективен для почти отсортированных массивов</li>
+                        <li>Устойчивая сортировка</li>
+                    </ul>
+
+                    <h3>Недостатки:</h3>
+                    <ul>
+                        <li>Низкая производительность на больших наборах данных</li>
+                        <li>Много операций сдвига</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="code-container">
+                <div class="code-section">
+                    <div class="code-header">
+                        <div class="language-name">
+                            <i class="fab fa-python"></i> Python реализация
+                        </div>
+                        <button class="copy-btn" data-code="python-insertion">
+                            <i class="far fa-copy"></i> Копировать код
+                        </button>
+                    </div>
+                    <pre id="python-insertion"><code>def insertion_sort(arr):
+    # Проходим по всем элементам массива, начиная со второго
+    for i in range(1, len(arr)):
+        key = arr[i]  # Текущий элемент для вставки
+        j = i - 1
+
+        # Сдвигаем элементы отсортированной части, которые больше key
+        while j >= 0 and key < arr[j]:
+            arr[j + 1] = arr[j]
+            j -= 1
+
+        # Вставляем key в правильную позицию
+        arr[j + 1] = key
+
+    return arr
+
+# Пример использования
+arr = [64, 34, 25, 12, 22, 11, 90]
+print("Исходный массив:", arr)
+sorted_arr = insertion_sort(arr.copy())
+print("Отсортированный массив:", sorted_arr)</code></pre>
+                </div>
+
+                <div class="code-section">
+                    <div class="code-header">
+                        <div class="language-name">
+                            <i class="fas fa-c"></i> C++ реализация
+                        </div>
+                        <button class="copy-btn" data-code="cpp-insertion">
+                            <i class="far fa-copy"></i> Копировать код
+                        </button>
+                    </div>
+                    <pre id="cpp-insertion"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+using namespace std;
+
+void insertionSort(vector&lt;int&gt;& arr) {
+    int n = arr.size();
+
+    // Проходим по всем элементам массива, начиная со второго
+    for (int i = 1; i < n; i++) {
+        int key = arr[i];  // Текущий элемент для вставки
+        int j = i - 1;
+
+        // Сдвигаем элементы отсортированной части, которые больше key
+        while (j >= 0 && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            j--;
+        }
+
+        // Вставляем key в правильную позицию
+        arr[j + 1] = key;
+    }
+}
+
+int main() {
+    vector&lt;int&gt; arr = {64, 34, 25, 12, 22, 11, 90};
+
+    cout &lt;&lt; "Исходный массив: ";
+    for (int num : arr) {
+        cout &lt;&lt; num &lt;&lt; " ";
+    }
+    cout &lt;&lt; endl;
+
+    insertionSort(arr);
+
+    cout &lt;&lt; "Отсортированный массив: ";
+    for (int num : arr) {
+        cout &lt;&lt; num &lt;&lt; " ";
+    }
+    cout &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="visualization">
+                <h2>Визуализация алгоритма</h2>
+                <div class="visualization-controls">
+                    <button class="control-btn" id="start-insertion">
+                        <i class="fas fa-play"></i> Запустить визуализацию
+                    </button>
+                    <button class="control-btn" id="pause-insertion" disabled>
+                        <i class="fas fa-pause"></i> Пауза
+                    </button>
+                    <button class="control-btn" id="reset-insertion">
+                        <i class="fas fa-redo"></i> Сбросить
+                    </button>
+
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Размер массива:</span>
+                            <span id="size-value-insertion">15</span>
+                        </div>
+                        <input type="range" min="5" max="30" value="15" class="array-size-slider" id="size-slider-insertion">
+                    </div>
+
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Скорость:</span>
+                            <span id="speed-value-insertion">Средняя</span>
+                        </div>
+                        <input type="range" min="1" max="5" value="3" class="array-size-slider" id="speed-slider-insertion">
+                    </div>
+                </div>
+
+                <div class="algorithm-selector">
+                    <button class="algo-btn" data-algo="bubble">Пузырьковая</button>
+                    <button class="algo-btn" data-algo="selection">Выбором</button>
+                    <button class="algo-btn active" data-algo="insertion">Вставками</button>
+                    <button class="algo-btn" data-algo="quick">Быстрая</button>
+                    <button class="algo-btn" data-algo="merge">Слиянием</button>
+                </div>
+
+                <div id="visualization-area-insertion" class="visualization-area">
+                    <!-- Будет заполнено JavaScript -->
+                </div>
+
+                <div id="status-insertion" class="status-info">
+                    Готов к визуализации. Нажмите "Запустить визуализацию".
+                </div>
+
+                <div style="margin-top: 1rem; display: flex; justify-content: space-between; color: #a5b1c2; flex-wrap: wrap;">
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #4cc9f0; margin-right: 5px;"></span> Обычный элемент
+                    </div>
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #f05454; margin-right: 5px;"></span> Текущий элемент для вставки
+                    </div>
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #f7b731; margin-right: 5px;"></span> Сдвигаемые элементы
+                    </div>
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #6bc46c; margin-right: 5px;"></span> Отсортированные элементы
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="quick" class="tab-content">
+            <div class="algorithm-info">
+                <div class="explanation">
+                    <h2>Быстрая сортировка</h2>
+                    <p>Алгоритм быстрой сортировки (quick sort) использует стратегию "разделяй и властвуй". Он выбирает опорный элемент и разбивает массив на две части: элементы меньше опорного и элементы больше опорного.</p>
+
+                    <h3>Принцип работы:</h3>
+                    <ol>
+                        <li>Выбираем опорный элемент из массива.</li>
+                        <li>Перераспределяем элементы так, чтобы элементы меньше опорного оказались слева, а больше - справа.</li>
+                        <li>Рекурсивно применяем алгоритм к левой и правой частям.</li>
+                        <li>Базовый случай рекурсии - массив из одного элемента.</li>
+                    </ol>
+                </div>
+
+                <div class="complexity">
+                    <h2>Сложность алгоритма</h2>
+                    <table class="complexity-table">
+                        <tr>
+                            <th>Случай</th>
+                            <th>Временная сложность</th>
+                            <th>Пространственная сложность</th>
+                        </tr>
+                        <tr>
+                            <td>Худший</td>
+                            <td>O(n²)</td>
+                            <td>O(log n)</td>
+                        </tr>
+                        <tr>
+                            <td>Средний</td>
+                            <td>O(n log n)</td>
+                            <td>O(log n)</td>
+                        </tr>
+                        <tr>
+                            <td>Лучший</td>
+                            <td>O(n log n)</td>
+                            <td>O(log n)</td>
+                        </tr>
+                    </table>
+
+                    <h3>Преимущества:</h3>
+                    <ul>
+                        <li>Очень быстрый на практике (в среднем O(n log n))</li>
+                        <li>Сортировка на месте (требует O(log n) дополнительной памяти)</li>
+                        <li>Хорошо работает с кэшем процессора</li>
+                    </ul>
+
+                    <h3>Недостатки:</h3>
+                    <ul>
+                        <li>Неустойчивая сортировка</li>
+                        <li>Худший случай O(n²) при неудачном выборе опорного элемента</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="code-container">
+                <div class="code-section">
+                    <div class="code-header">
+                        <div class="language-name">
+                            <i class="fab fa-python"></i> Python реализация
+                        </div>
+                        <button class="copy-btn" data-code="python-quick">
+                            <i class="far fa-copy"></i> Копировать код
+                        </button>
+                    </div>
+                    <pre id="python-quick"><code>def quick_sort(arr, low=0, high=None):
+    if high is None:
+        high = len(arr) - 1
+
+    if low < high:
+        # pi - индекс опорного элемента после разделения
+        pi = partition(arr, low, high)
+
+        # Рекурсивно сортируем элементы до и после опорного
+        quick_sort(arr, low, pi - 1)
+        quick_sort(arr, pi + 1, high)
+
+    return arr
+
+def partition(arr, low, high):
+    # Выбираем опорный элемент (последний элемент)
+    pivot = arr[high]
+
+    # Индекс меньшего элемента
+    i = low - 1
+
+    for j in range(low, high):
+        # Если текущий элемент меньше или равен опорному
+        if arr[j] <= pivot:
+            i += 1
+            arr[i], arr[j] = arr[j], arr[i]
+
+    # Помещаем опорный элемент в правильную позицию
+    arr[i + 1], arr[high] = arr[high], arr[i + 1]
+    return i + 1
+
+# Пример использования
+arr = [64, 34, 25, 12, 22, 11, 90]
+print("Исходный массив:", arr)
+sorted_arr = quick_sort(arr.copy())
+print("Отсортированный массив:", sorted_arr)</code></pre>
+                </div>
+
+                <div class="code-section">
+                    <div class="code-header">
+                        <div class="language-name">
+                            <i class="fas fa-c"></i> C++ реализация
+                        </div>
+                        <button class="copy-btn" data-code="cpp-quick">
+                            <i class="far fa-copy"></i> Копировать код
+                        </button>
+                    </div>
+                    <pre id="cpp-quick"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+using namespace std;
+
+int partition(vector&lt;int&gt;& arr, int low, int high) {
+    // Выбираем опорный элемент (последний элемент)
+    int pivot = arr[high];
+
+    // Индекс меньшего элемента
+    int i = low - 1;
+
+    for (int j = low; j < high; j++) {
+        // Если текущий элемент меньше или равен опорному
+        if (arr[j] <= pivot) {
+            i++;
+            swap(arr[i], arr[j]);
+        }
+    }
+
+    // Помещаем опорный элемент в правильную позицию
+    swap(arr[i + 1], arr[high]);
+    return i + 1;
+}
+
+void quickSort(vector&lt;int&gt;& arr, int low, int high) {
+    if (low < high) {
+        // pi - индекс опорного элемента после разделения
+        int pi = partition(arr, low, high);
+
+        // Рекурсивно сортируем элементы до и после опорного
+        quickSort(arr, low, pi - 1);
+        quickSort(arr, pi + 1, high);
+    }
+}
+
+int main() {
+    vector&lt;int&gt; arr = {64, 34, 25, 12, 22, 11, 90};
+
+    cout &lt;&lt; "Исходный массив: ";
+    for (int num : arr) {
+        cout &lt;&lt; num &lt;&lt; " ";
+    }
+    cout &lt;&lt; endl;
+
+    quickSort(arr, 0, arr.size() - 1);
+
+    cout &lt;&lt; "Отсортированный массив: ";
+    for (int num : arr) {
+        cout &lt;&lt; num &lt;&lt; " ";
+    }
+    cout &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="visualization">
+                <h2>Визуализация алгоритма</h2>
+                <div class="visualization-controls">
+                    <button class="control-btn" id="start-quick">
+                        <i class="fas fa-play"></i> Запустить визуализацию
+                    </button>
+                    <button class="control-btn" id="pause-quick" disabled>
+                        <i class="fas fa-pause"></i> Пауза
+                    </button>
+                    <button class="control-btn" id="reset-quick">
+                        <i class="fas fa-redo"></i> Сбросить
+                    </button>
+
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Размер массива:</span>
+                            <span id="size-value-quick">15</span>
+                        </div>
+                        <input type="range" min="5" max="30" value="15" class="array-size-slider" id="size-slider-quick">
+                    </div>
+
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Скорость:</span>
+                            <span id="speed-value-quick">Средняя</span>
+                        </div>
+                        <input type="range" min="1" max="5" value="3" class="array-size-slider" id="speed-slider-quick">
+                    </div>
+                </div>
+
+                <div class="algorithm-selector">
+                    <button class="algo-btn" data-algo="bubble">Пузырьковая</button>
+                    <button class="algo-btn" data-algo="selection">Выбором</button>
+                    <button class="algo-btn" data-algo="insertion">Вставками</button>
+                    <button class="algo-btn active" data-algo="quick">Быстрая</button>
+                    <button class="algo-btn" data-algo="merge">Слиянием</button>
+                </div>
+
+                <div id="visualization-area-quick" class="visualization-area">
+                    <!-- Будет заполнено JavaScript -->
+                </div>
+
+                <div id="status-quick" class="status-info">
+                    Готов к визуализации. Нажмите "Запустить визуализацию".
+                </div>
+
+                <div style="margin-top: 1rem; display: flex; justify-content: space-between; color: #a5b1c2; flex-wrap: wrap;">
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #4cc9f0; margin-right: 5px;"></span> Обычный элемент
+                    </div>
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #9d4edd; margin-right: 5px;"></span> Опорный элемент
+                    </div>
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #f05454; margin-right: 5px;"></span> Сравниваемые элементы
+                    </div>
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #f7b731; margin-right: 5px;"></span> Меняемые элементы
+                    </div>
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #6bc46c; margin-right: 5px;"></span> Отсортированные элементы
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="merge" class="tab-content">
+            <div class="algorithm-info">
+                <div class="explanation">
+                    <h2>Сортировка слиянием</h2>
+                    <p>Алгоритм сортировки слиянием (merge sort) использует стратегию "разделяй и властвуй". Он рекурсивно делит массив пополам, сортирует каждую половину, а затем сливает отсортированные половины.</p>
+
+                    <h3>Принцип работы:</h3>
+                    <ol>
+                        <li>Рекурсивно делим массив на две половины, пока не получим подмассивы из одного элемента.</li>
+                        <li>Сливаем два отсортированных подмассива в один отсортированный массив.</li>
+                        <li>Повторяем слияние для всех пар подмассивов, пока не получим полностью отсортированный массив.</li>
+                    </ol>
+                </div>
+
+                <div class="complexity">
+                    <h2>Сложность алгоритма</h2>
+                    <table class="complexity-table">
+                        <tr>
+                            <th>Случай</th>
+                            <th>Временная сложность</th>
+                            <th>Пространственная сложность</th>
+                        </tr>
+                        <tr>
+                            <td>Худший</td>
+                            <td>O(n log n)</td>
+                            <td>O(n)</td>
+                        </tr>
+                        <tr>
+                            <td>Средний</td>
+                            <td>O(n log n)</td>
+                            <td>O(n)</td>
+                        </tr>
+                        <tr>
+                            <td>Лучший</td>
+                            <td>O(n log n)</td>
+                            <td>O(n)</td>
+                        </tr>
+                    </table>
+
+                    <h3>Преимущества:</h3>
+                    <ul>
+                        <li>Гарантированная сложность O(n log n) в любом случае</li>
+                        <li>Устойчивая сортировка</li>
+                        <li>Хорошо подходит для сортировки связанных списков</li>
+                        <li>Параллелизуется</li>
+                    </ul>
+
+                    <h3>Недостатки:</h3>
+                    <ul>
+                        <li>Требует дополнительной памяти O(n)</li>
+                        <li>Медленнее быстрой сортировки на практике</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="code-container">
+                <div class="code-section">
+                    <div class="code-header">
+                        <div class="language-name">
+                            <i class="fab fa-python"></i> Python реализация
+                        </div>
+                        <button class="copy-btn" data-code="python-merge">
+                            <i class="far fa-copy"></i> Копировать код
+                        </button>
+                    </div>
+                    <pre id="python-merge"><code>def merge_sort(arr):
+    if len(arr) > 1:
+        # Находим середину массива
+        mid = len(arr) // 2
+
+        # Делим массив на две половины
+        left_half = arr[:mid]
+        right_half = arr[mid:]
+
+        # Рекурсивно сортируем каждую половину
+        merge_sort(left_half)
+        merge_sort(right_half)
+
+        # Сливаем отсортированные половины
+        i = j = k = 0
+
+        while i < len(left_half) and j < len(right_half):
+            if left_half[i] < right_half[j]:
+                arr[k] = left_half[i]
+                i += 1
+            else:
+                arr[k] = right_half[j]
+                j += 1
+            k += 1
+
+        # Копируем оставшиеся элементы left_half, если они есть
+        while i < len(left_half):
+            arr[k] = left_half[i]
+            i += 1
+            k += 1
+
+        # Копируем оставшиеся элементы right_half, если они есть
+        while j < len(right_half):
+            arr[k] = right_half[j]
+            j += 1
+            k += 1
+
+    return arr
+
+# Пример использования
+arr = [64, 34, 25, 12, 22, 11, 90]
+print("Исходный массив:", arr)
+sorted_arr = merge_sort(arr.copy())
+print("Отсортированный массив:", sorted_arr)</code></pre>
+                </div>
+
+                <div class="code-section">
+                    <div class="code-header">
+                        <div class="language-name">
+                            <i class="fas fa-c"></i> C++ реализация
+                        </div>
+                        <button class="copy-btn" data-code="cpp-merge">
+                            <i class="far fa-copy"></i> Копировать код
+                        </button>
+                    </div>
+                    <pre id="cpp-merge"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+using namespace std;
+
+void merge(vector&lt;int&gt;& arr, int left, int mid, int right) {
+    int n1 = mid - left + 1;
+    int n2 = right - mid;
+
+    // Создаем временные массивы
+    vector&lt;int&gt; L(n1), R(n2);
+
+    // Копируем данные во временные массивы
+    for (int i = 0; i < n1; i++)
+        L[i] = arr[left + i];
+    for (int j = 0; j < n2; j++)
+        R[j] = arr[mid + 1 + j];
+
+    // Сливаем временные массивы обратно в arr[left..right]
+    int i = 0, j = 0, k = left;
+
+    while (i < n1 && j < n2) {
+        if (L[i] <= R[j]) {
+            arr[k] = L[i];
+            i++;
+        } else {
+            arr[k] = R[j];
+            j++;
+        }
+        k++;
+    }
+
+    // Копируем оставшиеся элементы L[], если они есть
+    while (i < n1) {
+        arr[k] = L[i];
+        i++;
+        k++;
+    }
+
+    // Копируем оставшиеся элементы R[], если они есть
+    while (j < n2) {
+        arr[k] = R[j];
+        j++;
+        k++;
+    }
+}
+
+void mergeSort(vector&lt;int&gt;& arr, int left, int right) {
+    if (left < right) {
+        // Находим середину
+        int mid = left + (right - left) / 2;
+
+        // Рекурсивно сортируем две половины
+        mergeSort(arr, left, mid);
+        mergeSort(arr, mid + 1, right);
+
+        // Сливаем отсортированные половины
+        merge(arr, left, mid, right);
+    }
+}
+
+int main() {
+    vector&lt;int&gt; arr = {64, 34, 25, 12, 22, 11, 90};
+
+    cout &lt;&lt; "Исходный массив: ";
+    for (int num : arr) {
+        cout &lt;&lt; num &lt;&lt; " ";
+    }
+    cout &lt;&lt; endl;
+
+    mergeSort(arr, 0, arr.size() - 1);
+
+    cout &lt;&lt; "Отсортированный массив: ";
+    for (int num : arr) {
+        cout &lt;&lt; num &lt;&lt; " ";
+    }
+    cout &lt;&lt; endl;
+
+    return 0;
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="visualization">
+                <h2>Визуализация алгоритма</h2>
+                <div class="visualization-controls">
+                    <button class="control-btn" id="start-merge">
+                        <i class="fas fa-play"></i> Запустить визуализацию
+                    </button>
+                    <button class="control-btn" id="pause-merge" disabled>
+                        <i class="fas fa-pause"></i> Пауза
+                    </button>
+                    <button class="control-btn" id="reset-merge">
+                        <i class="fas fa-redo"></i> Сбросить
+                    </button>
+
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Размер массива:</span>
+                            <span id="size-value-merge">15</span>
+                        </div>
+                        <input type="range" min="5" max="30" value="15" class="array-size-slider" id="size-slider-merge">
+                    </div>
+
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Скорость:</span>
+                            <span id="speed-value-merge">Средняя</span>
+                        </div>
+                        <input type="range" min="1" max="5" value="3" class="array-size-slider" id="speed-slider-merge">
+                    </div>
+                </div>
+
+                <div class="algorithm-selector">
+                    <button class="algo-btn" data-algo="bubble">Пузырьковая</button>
+                    <button class="algo-btn" data-algo="selection">Выбором</button>
+                    <button class="algo-btn" data-algo="insertion">Вставками</button>
+                    <button class="algo-btn" data-algo="quick">Быстрая</button>
+                    <button class="algo-btn active" data-algo="merge">Слиянием</button>
+                </div>
+
+                <div id="visualization-area-merge" class="visualization-area">
+                    <!-- Будет заполнено JavaScript -->
+                </div>
+
+                <div id="status-merge" class="status-info">
+                    Готов к визуализации. Нажмите "Запустить визуализацию".
+                </div>
+
+                <div style="margin-top: 1rem; display: flex; justify-content: space-between; color: #a5b1c2; flex-wrap: wrap;">
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #4cc9f0; margin-right: 5px;"></span> Обычный элемент
+                    </div>
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #f05454; margin-right: 5px;"></span> Сравниваемые элементы
+                    </div>
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #ff6b6b; margin-right: 5px;"></span> Сливаемые элементы
+                    </div>
+                    <div>
+                        <span style="display: inline-block; width: 15px; height: 15px; background-color: #6bc46c; margin-right: 5px;"></span> Отсортированные элементы
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>© 2026 Визуализация алгоритмов сортировки | Python и C++ реализации</p>
+            <p>Используйте этот ресурс для изучения алгоритмов и их сравнения</p>
+        </div>
+    </footer>
+
+    <script>
+        // Управление вкладками
+        document.querySelectorAll('.tab-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const tabId = button.getAttribute('data-tab');
+
+                // Убираем активный класс у всех кнопок и вкладок
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+                // Добавляем активный класс текущей кнопке и вкладке
+                button.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Управление копированием кода
+        document.querySelectorAll('.copy-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const codeId = button.getAttribute('data-code');
+                const codeElement = document.getElementById(codeId);
+                const codeText = codeElement.textContent;
+
+                // Копируем текст в буфер обмена
+                navigator.clipboard.writeText(codeText)
+                    .then(() => {
+                        // Меняем текст кнопки на короткое время
+                        const originalText = button.innerHTML;
+                        button.innerHTML = '<i class="fas fa-check"></i> Скопировано!';
+                        button.style.backgroundColor = '#6bc46c';
+                        button.style.color = '#16213e';
+
+                        setTimeout(() => {
+                            button.innerHTML = originalText;
+                            button.style.backgroundColor = '';
+                            button.style.color = '';
+                        }, 2000);
+                    })
+                    .catch(err => {
+                        console.error('Ошибка копирования: ', err);
+                    });
+            });
+        });
+
+        // Переключение алгоритмов в визуализации
+        document.querySelectorAll('.algo-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const algo = button.getAttribute('data-algo');
+
+                // Убираем активный класс у всех кнопок
+                button.parentElement.querySelectorAll('.algo-btn').forEach(btn => btn.classList.remove('active'));
+
+                // Добавляем активный класс текущей кнопке
+                button.classList.add('active');
+
+                // Переключаем вкладку на выбранный алгоритм
+                document.querySelectorAll('.tab-btn').forEach(tabBtn => {
+                    if (tabBtn.getAttribute('data-tab') === algo) {
+                        tabBtn.click();
+                    }
+                });
+            });
+        });
+
+        // Генерация случайного массива
+        function generateRandomArray(size, min = 10, max = 100) {
+            const arr = [];
+            for (let i = 0; i < size; i++) {
+                arr.push(Math.floor(Math.random() * (max - min + 1)) + min);
+            }
+            return arr;
+        }
+
+        // Создание визуализации
+        function createVisualization(algorithm) {
+            const containerId = `visualization-area-${algorithm}`;
+            const container = document.getElementById(containerId);
+            const sizeSlider = document.getElementById(`size-slider-${algorithm}`);
+            const sizeValue = document.getElementById(`size-value-${algorithm}`);
+
+            // Очищаем контейнер
+            container.innerHTML = '';
+
+            // Получаем размер массива
+            const size = parseInt(sizeSlider.value);
+            sizeValue.textContent = size;
+
+            // Генерируем случайный массив
+            const array = generateRandomArray(size, 10, 100);
+
+            // Создаем столбцы визуализации
+            array.forEach((value, index) => {
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                bar.style.height = `${value}%`;
+                bar.setAttribute('data-value', value);
+                bar.setAttribute('data-index', index);
+                container.appendChild(bar);
+            });
+
+            return array;
+        }
+
+        // Обновление визуализации
+        function updateVisualization(algorithm, array, comparing = [], swapping = [], sorted = [], pivot = -1, merging = []) {
+            const containerId = `visualization-area-${algorithm}`;
+            const container = document.getElementById(containerId);
+            const bars = container.querySelectorAll('.bar');
+
+            // Сбрасываем все классы
+            bars.forEach(bar => {
+                bar.classList.remove('comparing', 'swapping', 'sorted', 'pivot', 'merging');
+            });
+
+            // Применяем классы для сравниваемых элементов
+            comparing.forEach(index => {
+                if (bars[index]) bars[index].classList.add('comparing');
+            });
+
+            // Применяем классы для меняемых элементов
+            swapping.forEach(index => {
+                if (bars[index]) bars[index].classList.add('swapping');
+            });
+
+            // Применяем классы для отсортированных элементов
+            sorted.forEach(index => {
+                if (bars[index]) bars[index].classList.add('sorted');
+            });
+
+            // Применяем класс для опорного элемента
+            if (pivot >= 0 && bars[pivot]) {
+                bars[pivot].classList.add('pivot');
+            }
+
+            // Применяем классы для сливаемых элементов
+            merging.forEach(index => {
+                if (bars[index]) bars[index].classList.add('merging');
+            });
+        }
+
+        // Обновление статуса
+        function updateStatus(algorithm, message) {
+            const statusElement = document.getElementById(`status-${algorithm}`);
+            if (statusElement) {
+                statusElement.textContent = message;
+            }
+        }
+
+        // Общие переменные для управления анимацией
+        let animationStates = {};
+
+        // Получение задержки анимации
+        function getAnimationDelay(algorithm) {
+            const speedSlider = document.getElementById(`speed-slider-${algorithm}`);
+            const speed = parseInt(speedSlider.value);
+            const delays = [500, 300, 200, 100, 50];
+            return delays[speed - 1];
+        }
+
+        // Обновление значения скорости
+        function updateSpeedValue(algorithm) {
+            const speedSlider = document.getElementById(`speed-slider-${algorithm}`);
+            const speedValue = document.getElementById(`speed-value-${algorithm}`);
+            const speed = parseInt(speedSlider.value);
+            const speedLabels = ['Очень медленно', 'Медленно', 'Средняя', 'Быстро', 'Очень быстро'];
+            speedValue.textContent = speedLabels[speed - 1];
+        }
+
+        // Симуляция пузырьковой сортировки
+        async function simulateBubbleSort(algorithm) {
+            const containerId = `visualization-area-${algorithm}`;
+            const container = document.getElementById(containerId);
+            const bars = container.querySelectorAll('.bar');
+
+            // Получаем массив значений
+            const array = Array.from(bars).map(bar => parseInt(bar.getAttribute('data-value')));
+            const n = array.length;
+
+            // Кнопки управления
+            const startBtn = document.getElementById(`start-${algorithm}`);
+            const pauseBtn = document.getElementById(`pause-${algorithm}`);
+            const resetBtn = document.getElementById(`reset-${algorithm}`);
+
+            // Инициализация состояния
+            if (!animationStates[algorithm]) {
+                animationStates[algorithm] = {
+                    isPaused: false,
+                    isStopped: false,
+                    delay: getAnimationDelay(algorithm)
+                };
+            }
+
+            const state = animationStates[algorithm];
+            state.isStopped = false;
+            state.isPaused = false;
+
+            // Функция паузы
+            function waitIfPaused() {
+                return new Promise(resolve => {
+                    const checkPause = () => {
+                        if (state.isStopped) {
+                            resolve(true);
+                            return;
+                        }
+
+                        if (!state.isPaused) {
+                            resolve(false);
+                            return;
+                        }
+
+                        setTimeout(checkPause, 100);
+                    };
+
+                    checkPause();
+                });
+            }
+
+            // Обработчики кнопок
+            pauseBtn.onclick = () => {
+                state.isPaused = !state.isPaused;
+                pauseBtn.innerHTML = state.isPaused ?
+                    '<i class="fas fa-play"></i> Продолжить' :
+                    '<i class="fas fa-pause"></i> Пауза';
+                startBtn.disabled = state.isPaused;
+                updateStatus(algorithm, state.isPaused ? 'Пауза' : 'Продолжение...');
+            };
+
+            resetBtn.onclick = () => {
+                state.isStopped = true;
+                state.isPaused = false;
+                pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Пауза';
+                pauseBtn.disabled = true;
+                startBtn.disabled = false;
+                createVisualization(algorithm);
+                updateStatus(algorithm, 'Готов к визуализации. Нажмите "Запустить визуализацию".');
+            };
+
+            // Блокируем кнопки
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+
+            // Обновляем значение скорости
+            updateSpeedValue(algorithm);
+
+            // Массив для отслеживания отсортированных индексов
+            const sortedIndices = [];
+
+            updateStatus(algorithm, 'Начало пузырьковой сортировки...');
+
+            // Основной алгоритм пузырьковой сортировки
+            for (let i = 0; i < n; i++) {
+                let swapped = false;
+
+                for (let j = 0; j < n - i - 1; j++) {
+                    // Проверяем паузу
+                    const stopped = await waitIfPaused();
+                    if (stopped) return;
+
+                    updateStatus(algorithm, `Сравниваем элементы ${j} и ${j+1}`);
+
+                    // Подсвечиваем сравниваемые элементы
+                    updateVisualization(algorithm, array, [j, j + 1], [], sortedIndices);
+
+                    // Ждем для визуализации
+                    await new Promise(resolve => setTimeout(resolve, state.delay));
+
+                    if (array[j] > array[j + 1]) {
+                        updateStatus(algorithm, `Меняем местами элементы ${j} и ${j+1}`);
+
+                        // Подсвечиваем меняемые элементы
+                        updateVisualization(algorithm, array, [j, j + 1], [j, j + 1], sortedIndices);
+
+                        // Ждем для визуализации
+                        await new Promise(resolve => setTimeout(resolve, state.delay));
+
+                        // Меняем элементы местами
+                        [array[j], array[j + 1]] = [array[j + 1], array[j]];
+
+                        // Обновляем высоту столбцов
+                        bars[j].style.height = `${array[j]}%`;
+                        bars[j].setAttribute('data-value', array[j]);
+                        bars[j + 1].style.height = `${array[j + 1]}%`;
+                        bars[j + 1].setAttribute('data-value', array[j + 1]);
+
+                        swapped = true;
+                    }
+
+                    // Сбрасываем подсветку
+                    updateVisualization(algorithm, array, [], [], sortedIndices);
+                }
+
+                // Добавляем последний элемент в отсортированные
+                sortedIndices.push(n - i - 1);
+                updateVisualization(algorithm, array, [], [], sortedIndices);
+
+                if (!swapped) {
+                    // Если не было обменов, отмечаем все оставшиеся элементы как отсортированные
+                    for (let k = 0; k < n - i; k++) {
+                        if (!sortedIndices.includes(k)) {
+                            sortedIndices.push(k);
+                        }
+                    }
+                    updateVisualization(algorithm, array, [], [], sortedIndices);
+                    break;
+                }
+            }
+
+            updateStatus(algorithm, 'Сортировка завершена!');
+
+            // Разблокируем кнопки
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            state.isPaused = false;
+            pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Пауза';
+        }
+
+        // Симуляция сортировки выбором
+        async function simulateSelectionSort(algorithm) {
+            const containerId = `visualization-area-${algorithm}`;
+            const container = document.getElementById(containerId);
+            const bars = container.querySelectorAll('.bar');
+
+            // Получаем массив значений
+            const array = Array.from(bars).map(bar => parseInt(bar.getAttribute('data-value')));
+            const n = array.length;
+
+            // Кнопки управления
+            const startBtn = document.getElementById(`start-${algorithm}`);
+            const pauseBtn = document.getElementById(`pause-${algorithm}`);
+            const resetBtn = document.getElementById(`reset-${algorithm}`);
+
+            // Инициализация состояния
+            if (!animationStates[algorithm]) {
+                animationStates[algorithm] = {
+                    isPaused: false,
+                    isStopped: false,
+                    delay: getAnimationDelay(algorithm)
+                };
+            }
+
+            const state = animationStates[algorithm];
+            state.isStopped = false;
+            state.isPaused = false;
+
+            // Функция паузы
+            function waitIfPaused() {
+                return new Promise(resolve => {
+                    const checkPause = () => {
+                        if (state.isStopped) {
+                            resolve(true);
+                            return;
+                        }
+
+                        if (!state.isPaused) {
+                            resolve(false);
+                            return;
+                        }
+
+                        setTimeout(checkPause, 100);
+                    };
+
+                    checkPause();
+                });
+            }
+
+            // Обработчики кнопок
+            pauseBtn.onclick = () => {
+                state.isPaused = !state.isPaused;
+                pauseBtn.innerHTML = state.isPaused ?
+                    '<i class="fas fa-play"></i> Продолжить' :
+                    '<i class="fas fa-pause"></i> Пауза';
+                startBtn.disabled = state.isPaused;
+                updateStatus(algorithm, state.isPaused ? 'Пауза' : 'Продолжение...');
+            };
+
+            resetBtn.onclick = () => {
+                state.isStopped = true;
+                state.isPaused = false;
+                pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Пауза';
+                pauseBtn.disabled = true;
+                startBtn.disabled = false;
+                createVisualization(algorithm);
+                updateStatus(algorithm, 'Готов к визуализации. Нажмите "Запустить визуализацию".');
+            };
+
+            // Блокируем кнопки
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+
+            // Обновляем значение скорости
+            updateSpeedValue(algorithm);
+
+            // Массив для отслеживания отсортированных индексов
+            const sortedIndices = [];
+
+            updateStatus(algorithm, 'Начало сортировки выбором...');
+
+            // Основной алгоритм сортировки выбором
+            for (let i = 0; i < n - 1; i++) {
+                let minIdx = i;
+
+                // Проверяем паузу
+                const stopped = await waitIfPaused();
+                if (stopped) return;
+
+                updateStatus(algorithm, `Ищем минимальный элемент начиная с позиции ${i}`);
+
+                // Подсвечиваем текущий минимальный элемент
+                updateVisualization(algorithm, array, [], [minIdx], sortedIndices);
+                await new Promise(resolve => setTimeout(resolve, state.delay));
+
+                for (let j = i + 1; j < n; j++) {
+                    // Проверяем паузу
+                    const stopped = await waitIfPaused();
+                    if (stopped) return;
+
+                    updateStatus(algorithm, `Сравниваем элементы ${minIdx} и ${j}`);
+
+                    // Подсвечиваем сравниваемые элементы
+                    updateVisualization(algorithm, array, [minIdx, j], [minIdx], sortedIndices);
+                    await new Promise(resolve => setTimeout(resolve, state.delay));
+
+                    if (array[j] < array[minIdx]) {
+                        // Сбрасываем подсветку предыдущего минимального
+                        updateVisualization(algorithm, array, [minIdx, j], [], sortedIndices);
+                        await new Promise(resolve => setTimeout(resolve, state.delay/2));
+
+                        minIdx = j;
+
+                        // Подсвечиваем новый минимальный элемент
+                        updateVisualization(algorithm, array, [], [minIdx], sortedIndices);
+                        await new Promise(resolve => setTimeout(resolve, state.delay/2));
+                    }
+                }
+
+                // Проверяем паузу
+                const stoppedBeforeSwap = await waitIfPaused();
+                if (stoppedBeforeSwap) return;
+
+                // Если нашли элемент меньше текущего, меняем их местами
+                if (minIdx !== i) {
+                    updateStatus(algorithm, `Меняем местами элементы ${i} и ${minIdx}`);
+
+                    // Подсвечиваем меняемые элементы
+                    updateVisualization(algorithm, array, [i, minIdx], [i, minIdx], sortedIndices);
+                    await new Promise(resolve => setTimeout(resolve, state.delay));
+
+                    // Меняем элементы местами
+                    [array[i], array[minIdx]] = [array[minIdx], array[i]];
+
+                    // Обновляем высоту столбцов
+                    bars[i].style.height = `${array[i]}%`;
+                    bars[i].setAttribute('data-value', array[i]);
+                    bars[minIdx].style.height = `${array[minIdx]}%`;
+                    bars[minIdx].setAttribute('data-value', array[minIdx]);
+                }
+
+                // Добавляем элемент в отсортированные
+                sortedIndices.push(i);
+                updateVisualization(algorithm, array, [], [], sortedIndices);
+            }
+
+            // Добавляем последний элемент в отсортированные
+            sortedIndices.push(n - 1);
+            updateVisualization(algorithm, array, [], [], sortedIndices);
+
+            updateStatus(algorithm, 'Сортировка завершена!');
+
+            // Разблокируем кнопки
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            state.isPaused = false;
+            pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Пауза';
+        }
+
+        // Симуляция сортировки вставками
+        async function simulateInsertionSort(algorithm) {
+            const containerId = `visualization-area-${algorithm}`;
+            const container = document.getElementById(containerId);
+            const bars = container.querySelectorAll('.bar');
+
+            // Получаем массив значений
+            const array = Array.from(bars).map(bar => parseInt(bar.getAttribute('data-value')));
+            const n = array.length;
+
+            // Кнопки управления
+            const startBtn = document.getElementById(`start-${algorithm}`);
+            const pauseBtn = document.getElementById(`pause-${algorithm}`);
+            const resetBtn = document.getElementById(`reset-${algorithm}`);
+
+            // Инициализация состояния
+            if (!animationStates[algorithm]) {
+                animationStates[algorithm] = {
+                    isPaused: false,
+                    isStopped: false,
+                    delay: getAnimationDelay(algorithm)
+                };
+            }
+
+            const state = animationStates[algorithm];
+            state.isStopped = false;
+            state.isPaused = false;
+
+            // Функция паузы
+            function waitIfPaused() {
+                return new Promise(resolve => {
+                    const checkPause = () => {
+                        if (state.isStopped) {
+                            resolve(true);
+                            return;
+                        }
+
+                        if (!state.isPaused) {
+                            resolve(false);
+                            return;
+                        }
+
+                        setTimeout(checkPause, 100);
+                    };
+
+                    checkPause();
+                });
+            }
+
+            // Обработчики кнопок
+            pauseBtn.onclick = () => {
+                state.isPaused = !state.isPaused;
+                pauseBtn.innerHTML = state.isPaused ?
+                    '<i class="fas fa-play"></i> Продолжить' :
+                    '<i class="fas fa-pause"></i> Пауза';
+                startBtn.disabled = state.isPaused;
+                updateStatus(algorithm, state.isPaused ? 'Пауза' : 'Продолжение...');
+            };
+
+            resetBtn.onclick = () => {
+                state.isStopped = true;
+                state.isPaused = false;
+                pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Пауза';
+                pauseBtn.disabled = true;
+                startBtn.disabled = false;
+                createVisualization(algorithm);
+                updateStatus(algorithm, 'Готов к визуализации. Нажмите "Запустить визуализацию".');
+            };
+
+            // Блокируем кнопки
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+
+            // Обновляем значение скорости
+            updateSpeedValue(algorithm);
+
+            // Массив для отслеживания отсортированных индексов
+            const sortedIndices = [0]; // Первый элемент считается отсортированным
+
+            updateStatus(algorithm, 'Начало сортировки вставками...');
+
+            // Основной алгоритм сортировки вставками
+            for (let i = 1; i < n; i++) {
+                const key = array[i];
+                let j = i - 1;
+
+                // Проверяем паузу
+                const stopped = await waitIfPaused();
+                if (stopped) return;
+
+                updateStatus(algorithm, `Вставляем элемент ${i} в отсортированную часть`);
+
+                // Подсвечиваем текущий элемент для вставки
+                updateVisualization(algorithm, array, [], [i], sortedIndices);
+                await new Promise(resolve => setTimeout(resolve, state.delay));
+
+                // Сдвигаем элементы, которые больше key
+                while (j >= 0 && array[j] > key) {
+                    // Проверяем паузу
+                    const stopped = await waitIfPaused();
+                    if (stopped) return;
+
+                    updateStatus(algorithm, `Сдвигаем элемент ${j} вправо`);
+
+                    // Подсвечиваем сдвигаемый элемент
+                    updateVisualization(algorithm, array, [j, j+1], [j, j+1], sortedIndices);
+                    await new Promise(resolve => setTimeout(resolve, state.delay));
+
+                    // Сдвигаем элемент
+                    array[j + 1] = array[j];
+
+                    // Обновляем высоту столбца
+                    bars[j + 1].style.height = `${array[j + 1]}%`;
+                    bars[j + 1].setAttribute('data-value', array[j + 1]);
+
+                    j--;
+
+                    // Обновляем визуализацию после сдвига
+                    updateVisualization(algorithm, array, [], [i], sortedIndices);
+                }
+
+                // Проверяем паузу
+                const stoppedBeforeInsert = await waitIfPaused();
+                if (stoppedBeforeInsert) return;
+
+                // Вставляем key в правильную позицию
+                array[j + 1] = key;
+
+                // Обновляем высоту столбца
+                bars[j + 1].style.height = `${array[j + 1]}%`;
+                bars[j + 1].setAttribute('data-value', array[j + 1]);
+
+                // Добавляем элемент в отсортированные
+                sortedIndices.push(i);
+                updateVisualization(algorithm, array, [], [], sortedIndices);
+            }
+
+            // Все элементы теперь отсортированы
+            for (let i = 0; i < n; i++) {
+                sortedIndices.push(i);
+            }
+            updateVisualization(algorithm, array, [], [], sortedIndices);
+
+            updateStatus(algorithm, 'Сортировка завершена!');
+
+            // Разблокируем кнопки
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            state.isPaused = false;
+            pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Пауза';
+        }
+
+        // Симуляция быстрой сортировки
+        async function simulateQuickSort(algorithm) {
+            const containerId = `visualization-area-${algorithm}`;
+            const container = document.getElementById(containerId);
+            const bars = container.querySelectorAll('.bar');
+
+            // Получаем массив значений
+            const array = Array.from(bars).map(bar => parseInt(bar.getAttribute('data-value')));
+            const n = array.length;
+
+            // Кнопки управления
+            const startBtn = document.getElementById(`start-${algorithm}`);
+            const pauseBtn = document.getElementById(`pause-${algorithm}`);
+            const resetBtn = document.getElementById(`reset-${algorithm}`);
+
+            // Инициализация состояния
+            if (!animationStates[algorithm]) {
+                animationStates[algorithm] = {
+                    isPaused: false,
+                    isStopped: false,
+                    delay: getAnimationDelay(algorithm)
+                };
+            }
+
+            const state = animationStates[algorithm];
+            state.isStopped = false;
+            state.isPaused = false;
+
+            // Функция паузы
+            function waitIfPaused() {
+                return new Promise(resolve => {
+                    const checkPause = () => {
+                        if (state.isStopped) {
+                            resolve(true);
+                            return;
+                        }
+
+                        if (!state.isPaused) {
+                            resolve(false);
+                            return;
+                        }
+
+                        setTimeout(checkPause, 100);
+                    };
+
+                    checkPause();
+                });
+            }
+
+            // Обработчики кнопок
+            pauseBtn.onclick = () => {
+                state.isPaused = !state.isPaused;
+                pauseBtn.innerHTML = state.isPaused ?
+                    '<i class="fas fa-play"></i> Продолжить' :
+                    '<i class="fas fa-pause"></i> Пауза';
+                startBtn.disabled = state.isPaused;
+                updateStatus(algorithm, state.isPaused ? 'Пауза' : 'Продолжение...');
+            };
+
+            resetBtn.onclick = () => {
+                state.isStopped = true;
+                state.isPaused = false;
+                pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Пауза';
+                pauseBtn.disabled = true;
+                startBtn.disabled = false;
+                createVisualization(algorithm);
+                updateStatus(algorithm, 'Готов к визуализации. Нажмите "Запустить визуализацию".');
+            };
+
+            // Блокируем кнопки
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+
+            // Обновляем значение скорости
+            updateSpeedValue(algorithm);
+
+            updateStatus(algorithm, 'Начало быстрой сортировки...');
+
+            // Рекурсивная функция быстрой сортировки
+            async function quickSortRecursive(low, high) {
+                if (low < high) {
+                    // Разделение массива и получение индекса опорного элемента
+                    const pi = await partition(low, high);
+
+                    // Рекурсивно сортируем элементы до и после опорного
+                    await quickSortRecursive(low, pi - 1);
+                    await quickSortRecursive(pi + 1, high);
+                } else if (low === high) {
+                    // Отмечаем одиночный элемент как отсортированный
+                    updateVisualization(algorithm, array, [], [], [low], -1);
+                }
+            }
+
+            // Функция разделения
+            async function partition(low, high) {
+                // Проверяем паузу
+                const stopped = await waitIfPaused();
+                if (stopped) return -1;
+
+                const pivot = array[high];
+                updateStatus(algorithm, `Опорный элемент: ${pivot} (индекс ${high})`);
+
+                // Подсвечиваем опорный элемент
+                updateVisualization(algorithm, array, [], [], [], high);
+                await new Promise(resolve => setTimeout(resolve, state.delay * 1.5));
+
+                let i = low - 1;
+
+                for (let j = low; j < high; j++) {
+                    // Проверяем паузу
+                    const stopped = await waitIfPaused();
+                    if (stopped) return -1;
+
+                    updateStatus(algorithm, `Сравниваем элемент ${j} (${array[j]}) с опорным (${pivot})`);
+
+                    // Подсвечиваем сравниваемые элементы
+                    updateVisualization(algorithm, array, [j, high], [], [], high);
+                    await new Promise(resolve => setTimeout(resolve, state.delay));
+
+                    if (array[j] <= pivot) {
+                        i++;
+
+                        if (i !== j) {
+                            updateStatus(algorithm, `Меняем местами элементы ${i} и ${j}`);
+
+                            // Подсвечиваем меняемые элементы
+                            updateVisualization(algorithm, array, [j, high], [i, j], [], high);
+                            await new Promise(resolve => setTimeout(resolve, state.delay));
+
+                            // Меняем элементы местами
+                            [array[i], array[j]] = [array[j], array[i]];
+
+                            // Обновляем высоту столбцов
+                            bars[i].style.height = `${array[i]}%`;
+                            bars[i].setAttribute('data-value', array[i]);
+                            bars[j].style.height = `${array[j]}%`;
+                            bars[j].setAttribute('data-value', array[j]);
+                        }
+                    }
+                }
+
+                // Проверяем паузу
+                const stoppedBeforePivotSwap = await waitIfPaused();
+                if (stoppedBeforePivotSwap) return -1;
+
+                // Помещаем опорный элемент в правильную позицию
+                if (i + 1 !== high) {
+                    updateStatus(algorithm, `Помещаем опорный элемент в позицию ${i+1}`);
+
+                    // Подсвечиваем меняемые элементы
+                    updateVisualization(algorithm, array, [i+1, high], [i+1, high], [], high);
+                    await new Promise(resolve => setTimeout(resolve, state.delay));
+
+                    // Меняем элементы местами
+                    [array[i + 1], array[high]] = [array[high], array[i + 1]];
+
+                    // Обновляем высоту столбцов
+                    bars[i + 1].style.height = `${array[i + 1]}%`;
+                    bars[i + 1].setAttribute('data-value', array[i + 1]);
+                    bars[high].style.height = `${array[high]}%`;
+                    bars[high].setAttribute('data-value', array[high]);
+                }
+
+                // Отмечаем опорный элемент как отсортированный
+                const sortedElements = Array.from({length: i + 2 - low}, (_, idx) => low + idx);
+                updateVisualization(algorithm, array, [], [], sortedElements, i + 1);
+
+                return i + 1;
+            }
+
+            // Запускаем быструю сортировку
+            await quickSortRecursive(0, n - 1);
+
+            // Отмечаем все элементы как отсортированные
+            const allSorted = Array.from({length: n}, (_, i) => i);
+            updateVisualization(algorithm, array, [], [], allSorted, -1);
+
+            updateStatus(algorithm, 'Сортировка завершена!');
+
+            // Разблокируем кнопки
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            state.isPaused = false;
+            pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Пауза';
+        }
+
+        // Симуляция сортировки слиянием
+        async function simulateMergeSort(algorithm) {
+            const containerId = `visualization-area-${algorithm}`;
+            const container = document.getElementById(containerId);
+            const bars = container.querySelectorAll('.bar');
+
+            // Получаем массив значений
+            const array = Array.from(bars).map(bar => parseInt(bar.getAttribute('data-value')));
+            const n = array.length;
+
+            // Кнопки управления
+            const startBtn = document.getElementById(`start-${algorithm}`);
+            const pauseBtn = document.getElementById(`pause-${algorithm}`);
+            const resetBtn = document.getElementById(`reset-${algorithm}`);
+
+            // Инициализация состояния
+            if (!animationStates[algorithm]) {
+                animationStates[algorithm] = {
+                    isPaused: false,
+                    isStopped: false,
+                    delay: getAnimationDelay(algorithm)
+                };
+            }
+
+            const state = animationStates[algorithm];
+            state.isStopped = false;
+            state.isPaused = false;
+
+            // Функция паузы
+            function waitIfPaused() {
+                return new Promise(resolve => {
+                    const checkPause = () => {
+                        if (state.isStopped) {
+                            resolve(true);
+                            return;
+                        }
+
+                        if (!state.isPaused) {
+                            resolve(false);
+                            return;
+                        }
+
+                        setTimeout(checkPause, 100);
+                    };
+
+                    checkPause();
+                });
+            }
+
+            // Обработчики кнопок
+            pauseBtn.onclick = () => {
+                state.isPaused = !state.isPaused;
+                pauseBtn.innerHTML = state.isPaused ?
+                    '<i class="fas fa-play"></i> Продолжить' :
+                    '<i class="fas fa-pause"></i> Пауза';
+                startBtn.disabled = state.isPaused;
+                updateStatus(algorithm, state.isPaused ? 'Пауза' : 'Продолжение...');
+            };
+
+            resetBtn.onclick = () => {
+                state.isStopped = true;
+                state.isPaused = false;
+                pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Пауза';
+                pauseBtn.disabled = true;
+                startBtn.disabled = false;
+                createVisualization(algorithm);
+                updateStatus(algorithm, 'Готов к визуализации. Нажмите "Запустить визуализацию".');
+            };
+
+            // Блокируем кнопки
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+
+            // Обновляем значение скорости
+            updateSpeedValue(algorithm);
+
+            updateStatus(algorithm, 'Начало сортировки слиянием...');
+
+            // Вспомогательный массив для слияния
+            const tempArray = [...array];
+
+            // Рекурсивная функция сортировки слиянием
+            async function mergeSortRecursive(left, right) {
+                if (left < right) {
+                    const mid = Math.floor((left + right) / 2);
+
+                    updateStatus(algorithm, `Делим подмассив [${left}, ${right}] на [${left}, ${mid}] и [${mid+1}, ${right}]`);
+
+                    // Рекурсивно сортируем две половины
+                    await mergeSortRecursive(left, mid);
+                    await mergeSortRecursive(mid + 1, right);
+
+                    // Сливаем отсортированные половины
+                    await merge(left, mid, right);
+                } else if (left === right) {
+                    // Отмечаем одиночный элемент как отсортированный
+                    updateVisualization(algorithm, array, [], [], [left], -1, []);
+                }
+            }
+
+            // Функция слияния двух отсортированных подмассивов
+            async function merge(left, mid, right) {
+                // Проверяем паузу
+                const stopped = await waitIfPaused();
+                if (stopped) return;
+
+                updateStatus(algorithm, `Сливаем подмассивы [${left}, ${mid}] и [${mid+1}, ${right}]`);
+
+                // Копируем данные во временный массив
+                for (let i = left; i <= right; i++) {
+                    tempArray[i] = array[i];
+                }
+
+                let i = left;
+                let j = mid + 1;
+                let k = left;
+
+                // Массив для отслеживания сливаемых элементов
+                const mergingIndices = [];
+
+                // Сливаем временные массивы обратно в основной массив
+                while (i <= mid && j <= right) {
+                    // Проверяем паузу
+                    const stopped = await waitIfPaused();
+                    if (stopped) return;
+
+                    // Подсвечиваем сравниваемые элементы
+                    mergingIndices.push(i, j);
+                    updateVisualization(algorithm, array, [i, j], [], [], -1, mergingIndices);
+                    await new Promise(resolve => setTimeout(resolve, state.delay));
+
+                    if (tempArray[i] <= tempArray[j]) {
+                        array[k] = tempArray[i];
+                        i++;
+                    } else {
+                        array[k] = tempArray[j];
+                        j++;
+                    }
+
+                    // Обновляем высоту столбца
+                    bars[k].style.height = `${array[k]}%`;
+                    bars[k].setAttribute('data-value', array[k]);
+
+                    k++;
+
+                    // Сбрасываем подсветку
+                    mergingIndices.length = 0;
+                }
+
+                // Копируем оставшиеся элементы левой половины, если они есть
+                while (i <= mid) {
+                    // Проверяем паузу
+                    const stopped = await waitIfPaused();
+                    if (stopped) return;
+
+                    array[k] = tempArray[i];
+
+                    // Обновляем высоту столбца
+                    bars[k].style.height = `${array[k]}%`;
+                    bars[k].setAttribute('data-value', array[k]);
+
+                    i++;
+                    k++;
+                }
+
+                // Копируем оставшиеся элементы правой половины, если они есть
+                while (j <= right) {
+                    // Проверяем паузу
+                    const stopped = await waitIfPaused();
+                    if (stopped) return;
+
+                    array[k] = tempArray[j];
+
+                    // Обновляем высоту столбца
+                    bars[k].style.height = `${array[k]}%`;
+                    bars[k].setAttribute('data-value', array[k]);
+
+                    j++;
+                    k++;
+                }
+
+                // Отмечаем слитый подмассив как отсортированный
+                const sortedInThisMerge = Array.from({length: right - left + 1}, (_, idx) => left + idx);
+                updateVisualization(algorithm, array, [], [], sortedInThisMerge, -1, []);
+
+                await new Promise(resolve => setTimeout(resolve, state.delay));
+            }
+
+            // Запускаем сортировку слиянием
+            await mergeSortRecursive(0, n - 1);
+
+            // Отмечаем все элементы как отсортированные
+            const allSorted = Array.from({length: n}, (_, i) => i);
+            updateVisualization(algorithm, array, [], [], allSorted, -1, []);
+
+            updateStatus(algorithm, 'Сортировка завершена!');
+
+            // Разблокируем кнопки
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            state.isPaused = false;
+            pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Пауза';
+        }
+
+        // Инициализация визуализаций для всех алгоритмов
+        const algorithms = ['bubble', 'selection', 'insertion', 'quick', 'merge'];
+
+        algorithms.forEach(algorithm => {
+            // Создаем начальную визуализацию
+            createVisualization(algorithm);
+
+            // Обработчики для слайдеров размера
+            const sizeSlider = document.getElementById(`size-slider-${algorithm}`);
+            sizeSlider.addEventListener('input', () => {
+                createVisualization(algorithm);
+                updateStatus(algorithm, 'Готов к визуализации. Нажмите "Запустить визуализацию".');
+            });
+
+            // Обработчики для слайдеров скорости
+            const speedSlider = document.getElementById(`speed-slider-${algorithm}`);
+            speedSlider.addEventListener('input', () => {
+                updateSpeedValue(algorithm);
+
+                // Обновляем задержку в состоянии анимации, если оно существует
+                if (animationStates[algorithm]) {
+                    animationStates[algorithm].delay = getAnimationDelay(algorithm);
+                }
+            });
+
+            // Обработчики для кнопки запуска
+            const startBtn = document.getElementById(`start-${algorithm}`);
+            startBtn.addEventListener('click', () => {
+                if (algorithm === 'bubble') {
+                    simulateBubbleSort(algorithm);
+                } else if (algorithm === 'selection') {
+                    simulateSelectionSort(algorithm);
+                } else if (algorithm === 'insertion') {
+                    simulateInsertionSort(algorithm);
+                } else if (algorithm === 'quick') {
+                    simulateQuickSort(algorithm);
+                } else if (algorithm === 'merge') {
+                    simulateMergeSort(algorithm);
+                }
+            });
+        });
+
+        // Инициализация отображения скорости для всех алгоритмов
+        algorithms.forEach(algorithm => {
+            updateSpeedValue(algorithm);
+        });
+    </script>
+</body>
+</html>
